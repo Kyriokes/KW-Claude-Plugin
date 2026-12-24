@@ -4,7 +4,7 @@ Plugin de KeyWords para Claude Code, para que cualquier usuario de KeyWords lo i
 
 ## Instalación (usuario final)
 
-1. En KeyWords: **Mi perfil → Conectar Claude Code → Generar token** y correr el comando `claude mcp add ...` que aparece. Eso conecta el servidor MCP con tu cuenta.
+1. En KeyWords: **Mi perfil → Conectar Claude Code → Generar token**, copiar el token y correr en una terminal el comando que aparece: pide el token al ejecutarse, para que no quede escrito en el historial. Eso conecta el servidor MCP con tu cuenta.
 2. En Claude Code:
    ```
    /plugin marketplace add Kyriokes/KW-Claude-Plugin
