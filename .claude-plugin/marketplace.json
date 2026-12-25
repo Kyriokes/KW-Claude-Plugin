@@ -7,7 +7,7 @@
     {
       "name": "keywords",
       "source": "./plugins/keywords",
-      "description": "Skill /postular: completa formularios de postulación desde la cola de KeyWords y registra el resultado."
+      "description": "Skill /postular: completa formularios de postulación desde la cola de KeyWords y registra el resultado. Skill /seguimiento: a quién escribirle después, qué contestaron y las entrevistas."
     }
   ]
 }

@@ -12,11 +12,13 @@ Plugin de KeyWords para Claude Code, para que cualquier usuario de KeyWords lo i
    ```
 3. Tener la extensión **Claude in Chrome** conectada y la sesión iniciada en los portales donde vayas a postular.
 4. Decirle a Claude: "postulá mi cola" (o `/postular`).
+5. Después de enviar, preguntarle "¿a quién le tengo que escribir?" o contarle "me respondieron de Acme" (o `/seguimiento`). Claude redacta y anota; los mails los mandás vos. Necesita KeyWords con el servidor MCP `0.4.0` o posterior; no usa Chrome.
 
 ## Contenido
 
 - `.claude-plugin/marketplace.json`: catálogo con un solo plugin.
 - `plugins/keywords/skills/postular/SKILL.md`: el flujo de postulación y sus reglas (confirmación antes de cada envío, sin LinkedIn ni Indeed, sin cuentas ni contraseñas).
+- `plugins/keywords/skills/seguimiento/SKILL.md`: qué hacer después de enviar: a quién escribirle, qué contestó la empresa y las entrevistas (nunca manda un mail, un "sí" por postulación).
 
 El plugin no trae el servidor MCP: se agrega en el paso 1 con el token personal, así el token no queda en archivos del plugin.
 
