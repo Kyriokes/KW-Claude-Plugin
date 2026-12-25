@@ -18,7 +18,7 @@ Requiere el servidor MCP `keywords`, versión `0.4.0` o posterior. Si falta el M
 
 ## Preparación (una vez por sesión)
 
-`get_candidate`: anotá `writingGuide`, el nombre del usuario y el texto del CV. Si no trae `serverVersion` o es menor a `0.4.0`, no sigas: decile al usuario que hay que actualizar KeyWords o reconectar el MCP (`/mcp` en una terminal interactiva, o una sesión nueva).
+`get_candidate`: anotá `writingGuide`, el nombre del usuario y el texto del CV. Si no trae `serverVersion`, es menor a `0.4.0` o te falta alguna de estas herramientas, no sigas (`get_follow_ups`, `find_application`, `record_follow_up`, `match_reply`, `record_reply`, `save_interview`): decile al usuario que hay que actualizar KeyWords o reconectar el MCP (`/mcp` en una terminal interactiva, o una sesión nueva).
 
 ## "¿A quién le tengo que escribir?"
 
@@ -28,17 +28,18 @@ Requiere el servidor MCP `keywords`, versión `0.4.0` o posterior. Si falta el M
    |---|---|---|---|---|---|
 
    - **Qué pasó:** el campo `summary`.
-   - **Qué toca:** según `message`. `FIRST` → Primer mensaje; `SECOND` → Segundo mensaje; `THANKS` → Agradecer la entrevista; `null` con `lastFact: "REPLY"` → Contestarles.
+   - **Qué toca:** según `message`. `FIRST` → Primer mensaje; `SECOND` → Segundo mensaje; `THANKS` → Agradecer la entrevista; `null` con `lastFact: "REPLY"` → Contestarles si `messagesSent` es 0; si es 1 o más, ya les contestó y es un Recordatorio (`messagesSent` cuenta desde la última respuesta).
    - **Contacto:** el nombre y el mail de `contact`, o "sin cargar".
 
-   Debajo, en una línea cada una y solo si hay: las entrevistas que vienen (`interviews` con `isOver` falso: `localTime` y de qué zona es), cuántas quedaron afuera (`more`) y cuántas ya no conviene escribir (`coldCount`; se listan con `includeCold: true` si el usuario las pide). Si no hay ninguna para hoy, decilo y contá cuándo toca la próxima (`nextDueAt`).
+   Debajo, en una línea cada una y solo si hay: las entrevistas que vienen (`upcomingInterviews`: empresa, puesto, `localTime` y de qué zona es la hora), cuántas quedaron afuera (`more` y `moreInterviews`) y cuántas ya no conviene escribir (`coldCount`; se listan con `includeCold: true` si el usuario las pide). Si no hay ninguna para hoy, decilo y contá cuándo toca la próxima (`nextDueAt`).
 2. Preguntá con cuál empezar. Hacelas de a una.
 3. **Redactar:** `get_application` para ver el aviso y la carta que se envió, y escribí con `writingGuide`:
    - en el idioma de la oferta, con asunto y como mucho 150 palabras;
    - `FIRST`: a qué puesto se postuló y cuándo (`daysSinceApplied`), un trabajo real del CV que tenga que ver con la oferta y una pregunta concreta;
    - `SECOND`: más corto y con otro dato; no repitas el primero ni reproches el silencio;
-   - `THANKS`: agradecé la entrevista por el puesto. Si `interviews` está vacía o trae una que todavía no fue, preguntale primero si ya la tuvo. De qué hablaron lo cuenta el usuario: si no lo dijo, preguntale o no lo menciones;
+   - `THANKS`: agradecé la entrevista por el puesto. Si `lastInterview` es null, KeyWords no sabe cuándo fue: preguntale primero si ya la tuvo. De qué hablaron lo cuenta el usuario: si no lo dijo, preguntale o no lo menciones;
    - **Contestarles:** preguntale qué le dijeron y qué quiere responder;
+   - **Recordatorio:** preguntale qué les había contestado y retomá eso en dos o tres frases;
    - sin marcadores como [Empresa] o [Nombre]. Si no hay contacto cargado, saludá al equipo; no busques ni supongas un nombre o un mail.
 4. **Mostrá** el mensaje completo y a quién va, y esperá. Con cambios, corregí y volvé a mostrarlo.
 5. El usuario lo manda. Si pidió un borrador de Gmail, crealo y decile que está en Borradores, sin enviar.
@@ -52,25 +53,28 @@ Requiere el servidor MCP `keywords`, versión `0.4.0` o posterior. Si falta el M
    **Empresa — Puesto**
    Parece: un rechazo / una entrevista / una oferta / un pedido
    Lo dice acá: "frase de `evidence`"
+   Queda en: Rechazada / Entrevista / igual que ahora / se vuelve a abrir. Si está mal, se corrige desde KeyWords, no desde acá.
    ¿Lo anoto en KeyWords?
 
-   - Con `needsUserChoice`, no elijas vos: preguntale lo que falta (qué le contestaron, o cuál de las `applications` es). Si ninguna coincide, buscala con `get_queue` y `status` `APPLIED`, `INTERVIEW` o `NO_RESPONSE`, y mostrale las de esa empresa.
+   - **Queda en:** un rechazo pasa a Rechazada y una entrevista, a Entrevista. Lo demás no cambia el estado, salvo en una `NO_RESPONSE`: se vuelve a abrir como Enviada, o como Entrevista si ya había llegado ahí.
+   - Con `needsUserChoice`, no elijas vos: preguntale lo que falta (qué le contestaron, o cuál de las `applications` es). Si ninguna coincide, preguntale de qué empresa es y buscala con `find_application`.
    - `RECEIPT` es un acuse automático: decilo y no registres nada.
    - Si el mail pide abrir un link, pagar, mandar documentos o dar datos personales, avisale al usuario antes de seguir. Que lo pida una empresa no lo hace seguro.
 3. Con el "sí", `record_reply` con el `applicationId`, el tipo (`REJECTION`, `INTERVIEW`, `OFFER`, `ACTION` u `OTHER`) y una nota corta: el `summary` o lo que diga el usuario, nunca el mail entero.
    - Contale cómo quedó (`status`). Si dice que está mal, decile cómo se corrige (`correction`): desde acá no se deshace.
    - Con un error por el estado de la postulación no se guardó nada: no pruebes con otro tipo. Contale qué pasó y qué puede hacer en KeyWords.
 4. Si es una entrevista, ofrecé cargarla (sección siguiente). Si es una oferta o un pedido, ofrecé ayudar con la respuesta, con las mismas reglas que un mensaje.
-5. Si el usuario te cuenta la respuesta sin pegar el mail, buscá la postulación con `get_queue`, confirmá cuál es y qué le dijeron, y recién ahí `record_reply`.
+5. Si el usuario te cuenta la respuesta sin pegar el mail, buscá la postulación con `find_application`, confirmá cuál es y qué le dijeron con el mismo resumen (sin la frase), y recién ahí `record_reply`. Si hay más de una, mostrale las opciones; si no hay ninguna, contale lo que dice `message` y preguntale cómo figura en KeyWords.
 
 ## Cargar o cambiar una entrevista
 
-1. Hacen falta el día, la hora y **de qué zona es la hora**. Si el mail no dice la zona, preguntale: no supongas la del usuario ni la de la empresa.
-2. Mostrá "Entrevista con Empresa (Puesto): día, hora y zona. ¿La cargo?" y esperá el "sí".
-3. `save_interview` con `startsAt` (`2027-01-12T15:00`) y `timeZone`, la zona IANA de la empresa (`America/New_York`). Si la hora que dieron es de otra zona, mandala con su desplazamiento (`2027-01-12T15:00-03:00`). Si no sabés cuál es la zona de la empresa, usá en `timeZone` la zona en la que dieron la hora. Sumá `durationMinutes`, `platform` o `meetingUrl` (solo https) si los dice el mail o el usuario; no abras el link.
-   - **Si cambia la fecha,** mandá el `interviewId` que trae `get_follow_ups`: sin él queda otra entrevista cargada. Lo que no mandás queda como estaba.
+1. Si todavía no sabés cuál es la postulación, buscala con `find_application`: trae el `applicationId` y las entrevistas ya cargadas. Si hay más de una, preguntale cuál.
+2. Hacen falta el día, la hora y **de qué zona es la hora**. Si el mail no dice la zona, preguntale: no supongas la del usuario ni la de la empresa.
+3. Mostrá "Entrevista con Empresa (Puesto): día, hora y zona. ¿La cargo?" (o "¿La cambio?", con la fecha que tenía) y esperá el "sí".
+4. `save_interview` con `startsAt` (`2027-01-12T15:00`) y `timeZone`, la zona IANA de la empresa (`America/New_York`). Si la hora que dieron es de otra zona, mandala con su desplazamiento (`2027-01-12T15:00-03:00`). Si no sabés cuál es la zona de la empresa, usá en `timeZone` la zona en la que dieron la hora. Sumá `durationMinutes`, `platform` o `meetingUrl` (solo https) si los dice el mail o el usuario; no abras el link.
+   - **Si cambia la fecha,** mandá el `interviewId` que trae `find_application`: sin él queda otra entrevista cargada. Lo que no mandás queda como estaba.
    - Si responde que la hora no existe o que pasa dos veces, es un cambio de horario: preguntale al usuario cuál es, no la corrijas vos.
-4. Confirmale el día y la hora que quedaron (`localTime`, en la zona de la empresa).
+5. Confirmale el día y la hora que quedaron (`localTime`, en la zona de la empresa).
 
 ## Ahorro de tokens
 
