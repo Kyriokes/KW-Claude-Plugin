@@ -70,7 +70,7 @@ Requiere el servidor MCP `keywords`, versión `0.4.0` o posterior. Si falta el M
 
 1. Si todavía no sabés cuál es la postulación, buscala con `find_application`: trae el `applicationId` y las entrevistas ya cargadas. Si hay más de una, preguntale cuál.
 2. Hacen falta el día, la hora y **de qué zona es la hora**. Si el mail no dice la zona, preguntale: no supongas la del usuario ni la de la empresa.
-3. Mostrá "Entrevista con Empresa (Puesto): día, hora y zona. ¿La cargo?" (o "¿La cambio?", con la fecha que tenía) y esperá el "sí".
+3. Mostrá "Entrevista con Empresa (Puesto): día, hora y zona. ¿La cargo?" (o "¿La cambio?", con la fecha que tenía) y esperá el "sí". Al cargarla, si la postulación no está en `INTERVIEW` (viene en `status`), sumá: "La postulación pasa a Entrevista."
 4. `save_interview` con `startsAt` (`2027-01-12T15:00`) y `timeZone`, la zona IANA de la empresa (`America/New_York`). Si la hora que dieron es de otra zona, mandala con su desplazamiento (`2027-01-12T15:00-03:00`). Si no sabés cuál es la zona de la empresa, usá en `timeZone` la zona en la que dieron la hora. Sumá `durationMinutes`, `platform` o `meetingUrl` (solo https) si los dice el mail o el usuario; no abras el link.
    - **Si cambia la fecha,** mandá el `interviewId` que trae `find_application`: sin él queda otra entrevista cargada. Lo que no mandás queda como estaba.
    - Si responde que la hora no existe o que pasa dos veces, es un cambio de horario: preguntale al usuario cuál es, no la corrijas vos.
