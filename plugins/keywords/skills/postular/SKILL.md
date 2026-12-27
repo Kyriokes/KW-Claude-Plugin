@@ -92,7 +92,7 @@ Requiere el servidor MCP `keywords` y Claude en Chrome. Si falta el MCP, indicá
 5. **Cierre:** resumí:
    - cuántas se enviaron;
    - las que quedaron en `NEEDS_USER` y por qué (agrupá las "Pide video");
-   - las que tiene que enviar el usuario: `get_queue` con `status: "APPROVED"` y `applyMode: "UNSUPPORTED"` (y otra con `EASY_APPLY_MANUAL`), agrupadas por portal con su link: Computrabajo y Bumeran con su cuenta, Accenture/Workday con cuenta, ADN Recursos Humanos por mail a cv@adnrh.com.ar con la referencia en el asunto. Para las de LinkedIn o Indeed, ofrecé buscar el aviso en la empresa.
+   - las que tiene que enviar el usuario: `get_queue` con `status: "APPROVED"` y `applyMode: "UNSUPPORTED"` (y otra con `EASY_APPLY_MANUAL`), agrupadas por portal con su link: Computrabajo y Bumeran con su cuenta, Accenture/Workday con cuenta, ADN Recursos Humanos por mail a cv@adnrh.com.ar con la referencia en el asunto. Para las de LinkedIn o Indeed, ofrecé buscar el aviso en la empresa: si acepta, llamá primero a `get_application` (la descripción hace falta para el chequeo del paso 4.2 y para comparar) y después seguí "El aviso en la empresa".
 6. **Revisión semanal:** si el usuario la pide, llamá a `get_search_stats` con `days: 7` y `get_preferences`, y resumí qué portales trajeron más de sus puestos, cuántas se enviaron, cuántas entrevistas hubo, qué motivo de descarte se repite (los automáticos en `reasons`, los del usuario en `userReasons`), qué pregunta sin plantilla se repite y qué aprendió KeyWords en la semana.
 
 ## El aviso en la empresa
@@ -103,12 +103,13 @@ Es una sugerencia: puede haber otra empresa con el mismo nombre, y postular en l
 
 - **`FOUND`**: mostrale al usuario lo que trae `found` y esperá su "sí" antes de abrir ese link:
 
-  **Encontré el aviso en el sitio de la empresa. ¿Es este?**
+  **Encontré un aviso que puede ser el mismo. Puede ser otra empresa con ese nombre u otro puesto. ¿Es este?**
   Empresa: company · Puesto: title · Ubicación: location
   Dominio: destination.host
+  Sin comparar o sin ver: lo que diga `message`, o "nada"
 
-  Si `sameTitle` es falso, decí que el título no es igual y en qué cambia (`differences`). Si `companies` trae más de una, decí que hay otras empresas con ese nombre. Si la ubicación o la empresa no coinciden con la descripción de la oferta, decilo también. Con el "sí", seguí en ese link. Ese "sí" es para usar el link, no para enviar: el resumen del paso 9 se pregunta igual.
-- **`BOARD_WITHOUT_ROLE`**: no se sabe cuál es. No elijas vos uno de `nearest`: si alguno parece ser, mostráselo al usuario con los mismos datos y que decida. No quiere decir que la oferta haya cerrado: no la descartes por eso.
+  La advertencia va siempre, aunque `companies` traiga una sola. En la última línea pasale todo lo que `message` dice que no se vio o no se comparó; `compared` también lo marca: `NOT_COMPARED` en `text` (el texto) o en `location` (el lugar). Si `sameTitle` es falso, decí que el título no es igual y en qué cambia (`differences`). Si la ubicación o la empresa no coinciden con la descripción de la oferta, decilo también. Con el "sí", seguí en ese link. Ese "sí" es para usar el link, no para enviar: el resumen del paso 9 se pregunta igual.
+- **`BOARD_WITHOUT_ROLE`**: no se sabe cuál es. No elijas vos uno de `nearest`: si alguno parece ser, mostráselo al usuario con el mismo cuadro y por qué no se dio por encontrado (`message`, y `MISMATCH` en `compared` si el texto o el lugar no coinciden), y que decida. No quiere decir que la oferta haya cerrado: no la descartes por eso.
 - **`NO_BOARD`** o **`UNIDENTIFIED`**: no hay dónde mirar. `message` dice por qué.
 - **`ALREADY_AT_EMPLOYER`**: la oferta ya tiene un link del ATS de la empresa, en `url`: usá ese.
 
